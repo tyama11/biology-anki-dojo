@@ -225,7 +225,6 @@ function updateTabScores()       {
     const unlocked = progress.isOniUnlocked();
     els.tabOni.hidden = !unlocked;
     els.categorySwitcher.classList.toggle('oni-unlocked', unlocked);
-    els.kbdOniLine.hidden = !unlocked;
 
     if (!unlocked) {
         els.tabScoreOni.classList.remove('rank-s');
@@ -282,6 +281,7 @@ function updateTabContentVisibility(animate = false)       {
     els.btnOni.hidden = !isOniTab;
     els.btnOni.disabled = !unlocked;
     els.btnOni.classList.toggle('just-unlocked', isOniTab && unlocked && animate);
+    els.kbdOniLine.hidden = !isOniTab || !unlocked;
 
     if (isOniTab && !unlocked) {
         const cleared = progress.getNormalClearedCount();

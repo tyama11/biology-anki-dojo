@@ -384,7 +384,7 @@ function startGame(difficulty            )       {
         startOniTimer();
     } else {
         els.trayTitleText.textContent = CATEGORY_CONFIG[state.category].trayTitle;
-        els.trayHint.textContent = difficulty === 'easy' && state.category === 'sheet'
+        els.trayHint.textContent = difficulty === 'easy'
             ? '👆赤シートをめくって確認'
             : '👆ダミーに注意！カードを選んで空欄へ';
         setupStandardBoard();
@@ -448,23 +448,46 @@ function renderSheetBoard(items                                     )       {
 }
 
 function renderPairBoard(pairs                                    )       {
+    const isEasy = state.difficulty === 'easy';
     els.boardArea.innerHTML = `<div class="dojo-pair-grid">${pairs.map((p) => {
         const slotAId = `${p.id}-a`;
         const slotBId = `${p.id}-b`;
         const solvedA = state.solvedIds.has(slotAId);
         const solvedB = state.solvedIds.has(slotBId);
+        const revealedA = state.revealedIds.has(slotAId);
+        const revealedB = state.revealedIds.has(slotBId);
+        const btnA = isEasy
+            ? `<button type="button" class="red-sheet-btn ${revealedA ? 'revealed' : ''}" data-id="${slotAId}" data-answer="${p.termA}">${revealedA ? p.termA : '赤シートで隠れています'}</button>`
+            : `<button type="button" class="blank-slot-btn ${solvedA ? 'solved' : ''}" data-id="${slotAId}" data-answer="${p.termA}">${solvedA ? p.termA : '？'}</button>`;
+        const btnB = isEasy
+            ? `<button type="button" class="red-sheet-btn ${revealedB ? 'revealed' : ''}" data-id="${slotBId}" data-answer="${p.termB}">${revealedB ? p.termB : '赤シートで隠れています'}</button>`
+            : `<button type="button" class="blank-slot-btn ${solvedB ? 'solved' : ''}" data-id="${slotBId}" data-answer="${p.termB}">${solvedB ? p.termB : '？'}</button>`;
         return `<div class="dojo-pair-card">
             <div class="dojo-row-tag">⚖️ ${p.pairTitle}</div>
             <div class="dojo-pair-row">
-                <button type="button" class="blank-slot-btn ${solvedA ? 'solved' : ''}" data-id="${slotAId}" data-answer="${p.termA}">${solvedA ? p.termA : '？'}</button>
+                ${btnA}
                 <span class="dojo-pair-desc">${p.descA}</span>
             </div>
             <div class="dojo-pair-row">
-                <button type="button" class="blank-slot-btn ${solvedB ? 'solved' : ''}" data-id="${slotBId}" data-answer="${p.termB}">${solvedB ? p.termB : '？'}</button>
+                ${btnB}
                 <span class="dojo-pair-desc">${p.descB}</span>
             </div>
         </div>`;
     }).join('')}</div>`;
+
+    els.boardArea.querySelectorAll                   ('.red-sheet-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset['id'] ?? '';
+            if (!state.revealedIds.has(id)) {
+                state.revealedIds.add(id);
+                state.score++;
+                SOUND_FX.playCorrect(1);
+                updateStandardProgress();
+                renderPairBoard(pairs);
+                if (state.score >= state.totalQuestions) handleGameClear();
+            }
+        });
+    });
 
     els.boardArea.querySelectorAll                   ('.blank-slot-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -508,7 +531,7 @@ function renderTray()       {
     const isOni = state.difficulty === 'oni';
     els.cardList.classList.toggle('oni-choices', isOni);
 
-    if (!isOni && state.difficulty === 'easy' && state.category === 'sheet') {
+    if (!isOni && state.difficulty === 'easy') {
         els.cardList.innerHTML = `<div class="dojo-easy-guide">赤シートをクリックして答えを確認しよう！<br>全部めくるとクリアです。</div>`;
         return;
     }

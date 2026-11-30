@@ -214,12 +214,12 @@ function syncMuteButtons(): void {
 }
 
 function updateTabScores(): void {
-    const sheetCount = progress.getCategoryClearedCount('sheet');
-    els.tabScoreSheet.textContent = sheetCount === 8 ? '👑 8/8' : `✅ ${sheetCount}/8`;
+    const sheetCount = PRINT_SCOPES.filter((s) => progress.isStageCleared('sheet', s, 'normal')).length;
+    els.tabScoreSheet.textContent = sheetCount === 4 ? '👑 4/4' : `✅ ${sheetCount}/4`;
     els.tabScoreSheet.hidden = false;
 
-    const pairCount = progress.getCategoryClearedCount('pair');
-    els.tabScorePair.textContent = pairCount === 8 ? '👑 8/8' : `✅ ${pairCount}/8`;
+    const pairCount = PRINT_SCOPES.filter((s) => progress.isStageCleared('pair', s, 'normal')).length;
+    els.tabScorePair.textContent = pairCount === 4 ? '👑 4/4' : `✅ ${pairCount}/4`;
     els.tabScorePair.hidden = false;
 
     const unlocked = progress.isOniUnlocked();
@@ -293,26 +293,20 @@ function updateTabContentVisibility(animate = false): void {
 }
 
 function updateModeClearBadges(): void {
+    els.badgeEasy.hidden = true;
     if (state.tab === 'oni') {
-        els.badgeEasy.hidden = true;
         els.badgeNormal.hidden = true;
         return;
     }
-    els.badgeEasy.hidden = !progress.isStageCleared(state.category, state.scope, 'easy');
     els.badgeNormal.hidden = !progress.isStageCleared(state.category, state.scope, 'normal');
 }
 
 function updateScopeBadges(): void {
     PRINT_SCOPES.forEach((scope) => {
         const badge = els.scopeBadges[scope];
-        const easyCleared = progress.isStageCleared(state.category, scope, 'easy');
         const normalCleared = progress.isStageCleared(state.category, scope, 'normal');
-        const count = (easyCleared ? 1 : 0) + (normalCleared ? 1 : 0);
-        if (count === 2) {
-            badge.textContent = '🌟 2/2済';
-            badge.hidden = false;
-        } else if (count === 1) {
-            badge.textContent = '✅ 1/2';
+        if (normalCleared) {
+            badge.textContent = '✅ クリア';
             badge.hidden = false;
         } else {
             badge.hidden = true;

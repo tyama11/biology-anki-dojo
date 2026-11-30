@@ -970,7 +970,7 @@ export const CATEGORY_CONFIG                                                    
 };
 
 export const DIFFICULTY_LABELS                                       = {
-    easy: '🔰 かんたん',
+    easy: '🔰 おぼえる',
     normal: '🧪 ふつう',
     oni: '👹 おに (120秒TA)'
 };

@@ -970,7 +970,7 @@ export const CATEGORY_CONFIG: Readonly<Record<Category, { label: string; descrip
 };
 
 export const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
-    easy: '🔰 かんたん',
+    easy: '🔰 おぼえる',
     normal: '🧪 ふつう',
     oni: '👹 おに (120秒TA)'
 };

@@ -71,24 +71,23 @@ describe('biology-anki-dojo data & logic', () => {
         }
     });
 
-    it('progress store tracks all 16 stages individually and unlocks oni only at 16/16', () => {
+    it('progress store unlocks oni when all 8 normal stages (4 scopes x 2 categories) are cleared, even without easy', () => {
         const progress = createProgressStore(createMemoryStore());
         assert.equal(progress.getTotalClearedCount(), 0);
+        assert.equal(progress.getNormalClearedCount(), 0);
         assert.equal(progress.isOniUnlocked(), false);
 
-        let cleared = 0;
+        let normalCleared = 0;
         for (const cat of ['sheet', 'pair'] as const) {
             for (const scope of PRINT_SCOPES) {
-                for (const diff of ['easy', 'normal'] as const) {
-                    assert.equal(progress.isStageCleared(cat, scope, diff), false);
-                    progress.markStageCleared(cat, scope, diff);
-                    cleared += 1;
-                    assert.equal(progress.isStageCleared(cat, scope, diff), true);
-                    assert.equal(progress.getTotalClearedCount(), cleared);
-                    assert.equal(progress.isOniUnlocked(), cleared === 16);
-                }
+                assert.equal(progress.isStageCleared(cat, scope, 'normal'), false);
+                progress.markStageCleared(cat, scope, 'normal');
+                normalCleared += 1;
+                assert.equal(progress.isStageCleared(cat, scope, 'normal'), true);
+                assert.equal(progress.getNormalClearedCount(), normalCleared);
+                assert.equal(progress.isOniUnlocked(), normalCleared === 8);
             }
-            assert.equal(progress.getCategoryClearedCount(cat), 8);
+            assert.equal(progress.getCategoryClearedCount(cat), 4);
         }
 
         assert.equal(progress.getOniBest(), null);

@@ -51,6 +51,7 @@ export function safeLocalStorage()                {
                                                                                                
                                                         
                                    
+                                    
                              
                             
  
@@ -89,9 +90,20 @@ export function createProgressStore(store               )                {
                 0
             );
         },
+        getNormalClearedCount() {
+            let count = 0;
+            for (const category of STAGE_CATEGORIES) {
+                for (const scope of PRINT_SCOPES) {
+                    if (store.getItem(stageClearedKey(category, scope, 'normal')) === 'true') {
+                        count += 1;
+                    }
+                }
+            }
+            return count;
+        },
         isOniUnlocked() {
             if (store.getItem(ONI_SECRET_UNLOCK_KEY) === 'true') return true;
-            return this.getTotalClearedCount() === PRINT_SCOPES.length * STAGE_DIFFICULTIES.length * STAGE_CATEGORIES.length;
+            return this.getNormalClearedCount() === PRINT_SCOPES.length * STAGE_CATEGORIES.length;
         },
         unlockOniSecret() {
             store.setItem(ONI_SECRET_UNLOCK_KEY, 'true');

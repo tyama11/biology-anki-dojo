@@ -284,8 +284,8 @@ function updateTabContentVisibility(animate = false): void {
     els.btnOni.classList.toggle('just-unlocked', isOniTab && unlocked && animate);
 
     if (isOniTab && !unlocked) {
-        const cleared = progress.getTotalClearedCount();
-        els.oniProgressNote.textContent = `🔒 全16ステージ（赤シート・ペアの4分野×2難易度）クリアで解放（${cleared} / 16 ステージ）`;
+        const cleared = progress.getNormalClearedCount();
+        els.oniProgressNote.textContent = `🔒 赤シート・ペアの全4分野「ふつう」クリアで解放（${cleared} / 8 ステージ）`;
         els.oniProgressNote.hidden = false;
     } else {
         els.oniProgressNote.hidden = true;
